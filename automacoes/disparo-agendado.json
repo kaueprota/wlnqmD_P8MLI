@@ -1,0 +1,10 @@
+{
+  "id": "disparo-agendado",
+  "tipo": "automacao",
+  "nome": "Disparo agendado (cron)",
+  "descricao": "Executa uma ação em horários definidos, sem conversa — ex.: enviar um resumo diário, cobrar um lead parado há 3 dias, rodar uma limpeza. Genérico: aciona blocos ou uma tool numa agenda.",
+  "icone": "⏰",
+  "status": "em-breve",
+  "gatilho": "cron",
+  "exemplo": "todo dia às 9h → enviar relatório de vendas no WhatsApp"
+}

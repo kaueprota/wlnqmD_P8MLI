@@ -1,0 +1,10 @@
+{
+  "id": "gatilho-evento",
+  "tipo": "automacao",
+  "nome": "Gatilho por evento",
+  "descricao": "Reage a algo que aconteceu — ex.: novo lead salvo, venda registrada, issue concluída — e dispara uma ação (mensagem, atualização, notificação). Genérico: escuta um evento e roda blocos/tools.",
+  "icone": "⚡",
+  "status": "em-breve",
+  "gatilho": "evento",
+  "exemplo": "novo lead no Vega → mandar mensagem de boas-vindas no WhatsApp"
+}

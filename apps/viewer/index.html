@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lyra — Funcionários Digitais</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #121826; --panel2: #0f1420; --line: #1e2a3d;
+    --ink: #e6edf6; --dim: #8aa0bd; --accent: #5ea3ff; --accent2: #7ef0c8;
+    --warn: #ffcf6b; --bad: #ff7a7a; --ok: #7ef0c8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .3px; cursor: pointer; }
+  header .sub { color: var(--dim); font-size: 13px; }
+  header .spacer { flex: 1; }
+  .saude { font-size: 12px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--dim); margin-right: 5px; vertical-align: middle; }
+  .dot.ok { background: var(--ok); } .dot.off { background: var(--dim); } .dot.erro { background: var(--bad); }
+  main { padding: 26px 24px; max-width: 1200px; margin: 0 auto; }
+  .crumb { color: var(--dim); font-size: 13px; margin-bottom: 18px; }
+  .crumb a { color: var(--dim); } .crumb a:hover { color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; cursor: pointer; transition: border-color .15s, transform .1s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card .ic { font-size: 30px; }
+  .card h3 { margin: 8px 0 4px; font-size: 16px; }
+  .card p { margin: 0; color: var(--dim); font-size: 13px; }
+  .card .tags { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--dim); }
+  .badge.ok { color: var(--ok); border-color: #234; } .badge.f3 { color: var(--warn); border-color: #443; }
+  .card.novo { border-style: dashed; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; color: var(--dim); min-height: 150px; }
+  .card.novo .plus { font-size: 34px; color: var(--accent2); }
+
+  h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim);
+    margin: 8px 0 14px; }
+
+  .pipeline { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .etapa { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 15px 16px; min-width: 205px; flex: 1; }
+  .etapa h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--dim); margin: 0 0 11px; }
+  .bloco { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; }
+  .bloco .nome { font-weight: 600; color: var(--accent); font-size: 14px; }
+  .bloco .st { float: right; font-size: 10px; }
+  .bloco .param { color: var(--dim); font-size: 12px; margin-top: 3px; }
+  .bloco .param b { color: var(--ink); font-weight: 500; }
+  .seta { align-self: center; color: var(--accent2); font-size: 24px; padding: 0 5px; }
+  .cerebro { flex: 1.4; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 9px; }
+  .tool { background: #0c111b; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .tool .tnome { color: var(--accent2); font-family: ui-monospace, monospace; font-size: 11px; }
+  .tool .tdesc { color: var(--dim); font-size: 11px; margin-top: 2px; }
+
+  .canvas-wrap { position: relative; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--panel2); background-image: radial-gradient(circle, #17212f 1px, transparent 1px);
+    background-size: 22px 22px; overflow: auto; height: 62vh; min-height: 400px; margin-top: 6px; }
+  .canvas { position: relative; width: 1500px; height: 900px; }
+  .edges { position: absolute; inset: 0; pointer-events: none; }
+  .node { position: absolute; width: 234px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  .node .nhead { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: grab;
+    border-bottom: 1px solid var(--line); }
+  .node .nhead.drag { cursor: grabbing; }
+  .node .etapa-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
+  .node .nbloco { font-weight: 600; color: var(--accent); font-size: 13px; }
+  .node .nbody { padding: 10px 12px; }
+  .node .np { color: var(--dim); font-size: 11.5px; margin-top: 2px; }
+  .node .np b { color: var(--ink); font-weight: 500; }
+  .node .port { position: absolute; top: 42px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--accent2); border: 2px solid var(--bg); }
+  .node .port.in { left: -6px; } .node .port.out { right: -6px; }
+  .ntools { margin-top: 8px; }
+  .ntools .chip { display: inline-block; background: #0c111b; border: 1px solid var(--line);
+    border-radius: 6px; padding: 2px 6px; margin: 2px 2px 0 0; color: var(--accent2);
+    font-family: ui-monospace, monospace; font-size: 10px; }
+  .canvas-hint { color: var(--dim); font-size: 12.5px; margin-top: 10px; }
+  .node .nrm { cursor: pointer; color: var(--dim); font-size: 17px; line-height: 1; padding: 0 2px; margin-left: 4px; }
+  .node .nrm:hover { color: var(--bad); }
+  .paleta { width: 230px; flex: none; background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; max-height: 62vh; overflow: auto; }
+  .pal-sec { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 2px 0 6px; }
+  .pal-grp { font-size: 11px; color: var(--accent2); margin: 10px 0 4px; }
+  .pal-item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    margin-bottom: 6px; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .pal-item:hover { border-color: var(--accent); }
+  form { max-width: 520px; }
+  label { display: block; margin: 14px 0 5px; font-size: 13px; color: var(--dim); }
+  input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px;
+    color: var(--ink); padding: 10px 12px; font-size: 14px; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .btn { margin-top: 20px; background: var(--accent); color: #04101f; border: 0; border-radius: 9px;
+    padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--dim); border: 1px solid var(--line); }
+  .msg { margin-top: 14px; font-size: 13px; }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--ok); }
+  .legenda { margin-top: 24px; color: var(--dim); font-size: 12.5px; line-height: 1.7;
+    border-top: 1px solid var(--line); padding-top: 15px; }
+  .legenda code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; color: var(--accent); font-size: 12px; }
+  .tabs { display: inline-flex; gap: 4px; background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 9px; padding: 3px; }
+  .tab { padding: 5px 13px; border-radius: 7px; font-size: 12.5px; color: var(--dim); cursor: pointer; }
+  .tab:hover { color: var(--ink); }
+  .tab.on { background: var(--panel); color: var(--ink); border: 1px solid var(--line); cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="location.hash='#/'">🛰️ Lyra <span class="sub">— funcionários digitais</span></h1>
+  <div class="spacer"></div>
+  <div class="saude" id="saude"></div>
+</header>
+<main id="main">carregando…</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+async function jget(u){ const r=await fetch(u); if(!r.ok) throw new Error(`${u} → ${r.status}`); return r.json(); }
+async function jpost(u,b){ const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||`${u} → ${r.status}`); return d; }
+const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function carregarSaude(){
+  try{
+    const s=await jget("/saude"); const env=s.envIA||{};
+    const chips=Object.entries(env).map(([k,v])=>`<span><span class="dot ${v?"ok":"erro"}"></span>${k.replace("_API_KEY","").replace(/_/g," ").toLowerCase()}</span>`);
+    const rc=s.redis==="ok"?"ok":s.redis==="erro"?"erro":"off";
+    chips.unshift(`<span><span class="dot ${rc}"></span>redis: ${s.redis}</span>`);
+    $("saude").innerHTML=chips.join("");
+  }catch{}
+}
+
+function cardBot(b, href){
+  const badge = b.podeExecutar ? `<span class="badge ok">executável</span>` : `<span class="badge f3">visualizar (Fase 3)</span>`;
+  const org = b.origemTemplate ? `<span class="badge">molde: ${esc(b.origemTemplate.replace("template-",""))}</span>` : "";
+  // href com "#" navega no hash-router; sem "#" é URL direta (ex.: canvas /editor/).
+  const ir = href.startsWith("#") ? `location.hash='${href}'` : `location.href='${href}'`;
+  return `<div class="card" onclick="${ir}">
+    <div class="ic">${b.icone||"🤖"}</div>
+    <h3>${esc(b.nome)}</h3>
+    <p>${esc(b.descricao||"")}</p>
+    <div class="tags">${badge}${org}</div>
+  </div>`;
+}
+
+// ── Cartões auxiliares ───────────────────────────────────────────────────────
+function cardFluxo(f){
+  const uso = (f.usadoPor||[]).length;
+  const usoBadge = `<span class="badge ${uso>0?"ok":""}">usado por ${uso} funcionário${uso===1?"":"s"}</span>`;
+  const st = f.status==="fase-3"?`<span class="badge f3">Fase 3</span>`:"";
+  return `<div class="card" onclick="location.hash='#/fluxo/${f.id}'">
+    <div class="ic">${f.icone||"🧩"}</div>
+    <h3>${esc(f.nome)}</h3>
+    <p>${esc(f.descricao||"")}</p>
+    <div class="tags">${usoBadge}${st}</div>
+  </div>`;
+}
+function cardAutomacao(a){
+  return `<div class="card" style="cursor:default">
+    <div class="ic">${a.icone||"⚙️"}</div>
+    <h3>${esc(a.nome)}</h3>
+    <p>${esc(a.descricao||"")}</p>
+    <div class="tags"><span class="badge f3">em breve</span>${a.exemplo?`<span class="badge">ex.: ${esc(a.exemplo)}</span>`:""}</div>
+  </div>`;
+}
+
+// ── Home: 3 seções (Funcionários · Fluxos padrões · Automações) ───────────────
+async function telaHome(){
+  const [bots,fluxos,autos]=await Promise.all([jget("/bots"),jget("/fluxos").catch(()=>[]),jget("/automacoes").catch(()=>[])]);
+  // Canvas é a visão PADRÃO do funcionário; a tela de colunas vira a aba "Detalhes".
+  const botCards=bots.map(b=>cardBot(b,`/editor/?bot=${b.id}`)).join("");
+  const novo=`<div class="card novo" onclick="location.hash='#/novo'">
+      <div class="plus">＋</div><h3>Criar novo</h3><p>a partir de um molde padrão</p></div>`;
+  const fluxoCards=fluxos.map(cardFluxo).join("") || `<p style="color:var(--dim)">Nenhum fluxo padrão ainda.</p>`;
+  const autoCards=autos.map(cardAutomacao).join("") || `<p style="color:var(--dim)">Nenhuma automação ainda.</p>`;
+  $("main").innerHTML=`
+    <h2 class="sec">👥 Funcionários digitais (${bots.length})</h2>
+    <div class="grid">${botCards}${novo}</div>
+    <p style="color:var(--dim);font-size:13px;margin:8px 0 26px">Bots completos e montados. Cada um pode usar fluxos padrão compartilhados.</p>
+
+    <h2 class="sec">🧩 Fluxos padrões (${fluxos.length})</h2>
+    <div class="grid">${fluxoCards}</div>
+    <p style="color:var(--dim);font-size:13px;margin:8px 0 26px">Módulos de fluxo <b>compartilhados</b>: aplique o mesmo em vários funcionários.
+      Atualizou (ex.: a Meta mudou a API do WhatsApp)? Muda-se <b>só o fluxo</b> e propaga para todos — sem editar um por um.</p>
+
+    <h2 class="sec">⚙️ Automações (${autos.length})</h2>
+    <div class="grid">${autoCards}</div>
+    <p style="color:var(--dim);font-size:13px;margin:8px 0 10px">Ações genéricas, sem conversa — disparos agendados e gatilhos por evento. Em construção.</p>`;
+}
+
+// ── Ver um fluxo padrão (e quem o usa) ───────────────────────────────────────
+async function telaFluxo(id){
+  const f=await jget(`/fluxo/${id}`);
+  const blocos=(f.blocos||[]).map(b=>{
+    const params=Object.entries(b.params||{}).map(([k,v])=>`<div class="param"><b>${esc(k)}:</b> ${esc(v)}</div>`).join("");
+    const [nome,ver]=String(b.bloco).split("@");
+    return `<div class="bloco"><div class="nome">${esc(nome)}<span class="param" style="display:inline"> @${esc(ver||"1")}</span>${stBadge(b.status)}</div>${params}</div>`;
+  }).join("");
+  const uso=f.usadoPor||[];
+  const usoHtml = uso.length
+    ? `<div class="grid" style="margin-top:8px">${uso.map(id=>`<div class="card" onclick="location.hash='#/bot/${id}'"><h3 style="margin:0">${esc(id)}</h3><p>usa este fluxo</p></div>`).join("")}</div>`
+    : `<p style="color:var(--dim)">Nenhum funcionário usa este fluxo ainda. Crie um a partir do molde "Atendimento no WhatsApp".</p>`;
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Início</a> / Fluxos padrões / ${esc(f.nome)}</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <h2 class="sec" style="margin:0">${f.icone||"🧩"} ${esc(f.nome)} &nbsp; ${f.status==="fase-3"?'<span class="badge f3">Fase 3</span>':""}</h2>
+      <button class="btn" style="margin:0 0 0 auto;padding:7px 16px" onclick="location.hash='#/fluxo/${esc(f.id)}/editar'">✎ Editar</button>
+    </div>
+    <p style="color:var(--dim);margin:10px 0 18px">${esc(f.descricao||"")}</p>
+    <div class="etapa" style="max-width:420px"><h4>${esc(f.etapa||"Blocos")}</h4>${blocos}</div>
+    <h2 class="sec" style="margin-top:26px">Usado por (${uso.length})</h2>
+    ${usoHtml}
+    <div class="legenda">Este é um <b>fluxo padrão compartilhado</b>. Ao editá-lo (botão ✎), a mudança propaga para
+      TODOS os funcionários acima de uma vez — é o que evita mexer em 200 bots quando a Meta atualiza.
+      Hoje os blocos de canal são da Fase 3 (visualizáveis; ainda não executam).</div>`;
+}
+
+// ── Editar um fluxo padrão (propaga para todos que o usam) ────────────────────
+async function telaEditarFluxo(id){
+  const f=await jget(`/fluxo/${id}`);
+  const uso=(f.usadoPor||[]).length;
+  const campo=(lbl,id_,val,ph="")=>`<label>${lbl}</label><input id="${id_}" value="${esc(val??"")}" placeholder="${esc(ph)}" />`;
+  // Um grupo de inputs por bloco; cada param vira um input (chave fixa, valor editável).
+  const blocosHtml=(f.blocos||[]).map((b,bi)=>{
+    const params=Object.entries(b.params||{}).map(([k,v],pi)=>
+      `<label>${esc(k)}</label><input data-b="${bi}" data-k="${esc(k)}" value="${esc(v)}" />`).join("");
+    return `<h2 class="sec" style="margin-top:20px">${esc(b.bloco)}</h2>${params||'<p style="color:var(--dim)">sem parâmetros</p>'}`;
+  }).join("");
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Início</a> / <a href="#/fluxo/${esc(id)}">${esc(f.nome)}</a> / Editar</div>
+    <h2 class="sec">✎ Editar fluxo padrão — ${f.icone||"🧩"} ${esc(f.nome)}</h2>
+    <p style="color:var(--warn);font-size:13px;margin:-4px 0 8px">⚠ Salvar propaga para <b>${uso}</b> funcionário${uso===1?"":"s"} que usa${uso===1?"":"m"} este fluxo.</p>
+    <form id="f">
+      ${campo("Nome","nome",f.nome)}
+      ${campo("Descrição","descricao",f.descricao)}
+      ${campo("Ícone (emoji)","icone",f.icone)}
+      ${blocosHtml}
+      <div style="margin-top:20px"><button class="btn" id="ok" type="submit">Salvar e propagar</button>
+      <button class="btn ghost" type="button" onclick="location.hash='#/fluxo/${esc(id)}'">Cancelar</button></div>
+      <div class="msg" id="msg"></div>
+    </form>`;
+  $("f").addEventListener("submit",async(ev)=>{
+    ev.preventDefault(); $("ok").disabled=true; $("msg").className="msg"; $("msg").textContent="salvando e propagando…";
+    // Reconstrói os blocos com os params editados.
+    const blocos=(f.blocos||[]).map((b,bi)=>{
+      const params={};
+      document.querySelectorAll(`input[data-b="${bi}"]`).forEach(inp=>{ params[inp.dataset.k]=inp.value; });
+      return { bloco:b.bloco, status:b.status, params };
+    });
+    try{
+      const r=await fetch(`/fluxo/${id}`,{method:"PUT",headers:{"content-type":"application/json"},
+        body:JSON.stringify({ nome:$("nome").value, descricao:$("descricao").value, icone:$("icone").value, blocos })});
+      const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||r.status);
+      $("msg").className="msg ok"; $("msg").textContent=`salvo! propagado para ${(d.usadoPor||[]).length} funcionário(s).`;
+      setTimeout(()=>location.hash=`#/fluxo/${id}`,900);
+    }catch(err){ $("ok").disabled=false; $("msg").className="msg bad"; $("msg").textContent=err.message; }
+  });
+}
+
+// ── Escolher molde (ou começar do zero) ──────────────────────────────────────
+async function telaNovo(){
+  const tpls=await jget("/templates");
+  const branco=`<div class="card novo" onclick="location.hash='#/novo/em-branco'">
+      <div class="plus">🎨</div><h3>Começar do zero</h3><p>canvas vazio no editor (estilo n8n)</p></div>`;
+  const cards=tpls.map(t=>cardBot(t,`#/novo/${t.id}`)).join("");
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Funcionários</a> / Criar novo</div>
+    <h2 class="sec">Comece do zero ou por um molde</h2>
+    <div class="grid">${branco}${cards}</div>
+    <div class="legenda"><b>Do zero</b>: abre o editor de canvas vazio para você montar os nós na paleta.
+      <b>Molde</b>: já vem com um fluxo pronto que aponta para os mesmos blocos compartilhados — o oposto do n8n,
+      onde cada bot seria uma cópia solta.</div>`;
+}
+
+// ── Formulário de criação (molde ou em branco) ───────────────────────────────
+async function telaCriar(templateId){
+  const emBranco = templateId==="em-branco";
+  let t={nome:"Em branco (canvas vazio)", icone:"🎨"};
+  if(!emBranco){ const tpls=await jget("/templates"); t=tpls.find(x=>x.id===templateId); if(!t){ location.hash="#/novo"; return; } }
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Funcionários</a> / <a href="#/novo">Criar novo</a> / ${esc(t.nome)}</div>
+    <h2 class="sec">${emBranco?"Novo funcionário em branco":`Novo a partir de: ${t.icone} ${esc(t.nome)}`}</h2>
+    <form id="f">
+      <label>Nome do funcionário digital</label>
+      <input id="nome" placeholder="Ex.: Atendimento Loja X" />
+      <label>Identificador (minúsculas, hífen)</label>
+      <input id="id" placeholder="ex.: atendimento-loja-x" />
+      <button class="btn" id="ok" type="submit">${emBranco?"Criar e abrir editor":"Criar"}</button>
+      <button class="btn ghost" type="button" onclick="location.hash='#/novo'">Cancelar</button>
+      <div class="msg" id="msg"></div>
+    </form>`;
+  const slug=(s)=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,49);
+  $("nome").addEventListener("input",()=>{ if(!$("id").dataset.tocado) $("id").value=slug($("nome").value); });
+  $("id").addEventListener("input",()=>{ $("id").dataset.tocado="1"; });
+  $("f").addEventListener("submit",async(e)=>{
+    e.preventDefault();
+    $("ok").disabled=true; $("msg").className="msg"; $("msg").textContent="criando…";
+    try{
+      const corpo = emBranco ? {blank:true,nome:$("nome").value,id:$("id").value} : {templateId,nome:$("nome").value,id:$("id").value};
+      const novo=await jpost("/bots",corpo);
+      $("msg").className="msg ok"; $("msg").textContent="criado!";
+      // Canvas é a visão padrão: em branco OU por molde, abre direto o editor.
+      location.href=`/editor/?bot=${novo.id}`;
+    }catch(err){
+      $("ok").disabled=false; $("msg").className="msg bad"; $("msg").textContent=err.message;
+    }
+  });
+}
+
+// ── Ver pipeline de um bot ───────────────────────────────────────────────────
+function seta(){ return `<div class="seta">→</div>`; }
+function stBadge(s){ return s==="fase-3"?`<span class="st badge f3">Fase 3</span>`:s==="ativo"?`<span class="st badge ok">ativo</span>`:""; }
+
+const podeExec = (def)=> !!(def.entrada?.stt?.provedorPadrao && def.cerebro?.modelos?.rapido && def.cerebro?.modelos?.pensante);
+
+// Para bots EXECUTÁVEIS o pipeline é derivado dos campos de runtime (fonte única,
+// para a edição refletir na hora). Bots de molde Fase 3 usam o pipeline[] estático.
+function pipelineDeRuntime(def){
+  const c=def.cerebro||{}, m=c.modelos||{};
+  return [
+    { etapa:"Canal", bloco:"http-turno@1", status:"ativo", params:{ "contrato":"POST /turno", "auth":def.fonteDados?.auth||"jwt-usuario" } },
+    { etapa:"Entrada", bloco:"transcrever-audio@1", status:"ativo", params:{ "provedor padrão":def.entrada?.stt?.provedorPadrao, "reserva":def.entrada?.stt?.provedorPadrao==="deepgram"?"elevenlabs (Scribe)":"deepgram (nova-3)" } },
+    { etapa:"Cérebro", bloco:c.bloco||"agente-llm@1", status:"ativo", catalogoTools:c.catalogoTools, params:{ "modelo rápido":m.rapido, "modelo pensante":m.pensante, "max tool turns":c.maxToolTurns, "temperatura":c.temperatura } },
+    { etapa:"Saída", bloco:"sintetizar-voz@1", status:"ativo", params:{ "provedor":def.saida?.tts?.provedor||"elevenlabs", "oralização":"modo v3 (audio tags)" } },
+  ];
+}
+
+async function telaBot(id){
+  const def=await jget(`/definicao/${id}`);
+  const executavel = podeExec(def);
+  const nos = executavel ? pipelineDeRuntime(def) : (def.pipeline || []);
+  // Agrupa por etapa preservando ordem.
+  const ordem=["Canal","Entrada","Cérebro","Saída"];
+  const grupos={}; for(const n of nos){ (grupos[n.etapa]=grupos[n.etapa]||[]).push(n); }
+
+  // Tools do cérebro (se houver catálogo consultável).
+  let toolsHtml="";
+  const cat = nos.find(n=>n.catalogoTools)?.catalogoTools;
+  if(cat){
+    try{
+      const tools=await jget(`/catalogo-tools/${cat}`);
+      toolsHtml=`<div class="tools">${tools.map(t=>`<div class="tool"><div class="tnome">${esc(t.nome)}</div><div class="tdesc">${esc(t.descricao||"")}</div></div>`).join("")}</div>`;
+    }catch{ toolsHtml=`<div class="param" style="margin-top:8px;color:var(--warn)">catálogo <b>${esc(cat)}</b> — Fase 3 (tools ainda não implementadas)</div>`; }
+  }
+
+  const blocoHtml=(n)=>{
+    const params=Object.entries(n.params||{}).map(([k,v])=>`<div class="param"><b>${esc(k)}:</b> ${esc(v)}</div>`).join("");
+    const [nome,ver]=n.bloco.split("@");
+    return `<div class="bloco"><div class="nome">${esc(nome)}<span class="param" style="display:inline"> @${esc(ver||"1")}</span>${stBadge(n.status)}</div>${params}${n.catalogoTools?toolsHtml:""}</div>`;
+  };
+
+  const etapas=ordem.filter(e=>grupos[e]).map((e,i,arr)=>{
+    const cls=e==="Cérebro"?"etapa cerebro":"etapa";
+    const box=`<div class="${cls}"><h4>${e}</h4>${grupos[e].map(blocoHtml).join("")}</div>`;
+    return box + (i<arr.length-1?seta():"");
+  }).join("");
+
+  const execBadge = executavel ? `<span class="badge ok">executável hoje</span>` : `<span class="badge f3">visualização (Fase 3)</span>`;
+  const ativo = def.ativo !== false;
+  const toggleBtn = `<button class="btn ghost" id="toggleAtivo" style="padding:7px 14px">${ativo?"● Ativo":"○ Inativo"}</button>`;
+  const btnEditar = executavel ? `<button class="btn ghost" style="padding:7px 16px" onclick="location.hash='#/bot/${esc(def.id)}/editar'">✎ Parâmetros</button>` : "";
+  // Canvas é a visão padrão; esta tela é a aba secundária "Detalhes" (toggle/logs/params).
+  const tabs = `<div class="tabs"><a class="tab" href="/editor/?bot=${esc(def.id)}">🎨 Canvas</a><span class="tab on">📋 Detalhes</span></div>`;
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Funcionários</a> / ${esc(def.nome)}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2 class="sec" style="margin:0">${def.icone||"🤖"} ${esc(def.nome)} &nbsp; ${execBadge}</h2>
+      ${tabs}
+      <div style="margin-left:auto;display:flex;gap:8px">${toggleBtn}${btnEditar}</div>
+    </div>
+    <p style="color:var(--dim);margin:10px 0 18px">${esc(def.descricao||"")}</p>
+    <div class="pipeline">${etapas||"<p style='color:var(--dim)'>Sem pipeline de exibição nesta definição.</p>"}</div>
+    <h2 class="sec" style="margin-top:26px">📋 Logs recentes</h2>
+    <div id="logs" style="color:var(--dim);font-size:13px">carregando…</div>
+    <div class="legenda">
+      id <code>${esc(def.id)}</code> · Supabase <code>${esc(def.fonteDados?.supabase||"?")}</code>${def.origemTemplate?` · molde <code>${esc(def.origemTemplate)}</code>`:""}<br/>
+      Editar parâmetros: botão ✎. Ligar/desligar: botão de estado (inativo recusa turnos, como o "Active" do n8n).
+      A montagem visual dos nós fica na aba <b>🎨 Canvas</b> — a visão padrão do funcionário.
+      A regra de ouro vale em todos os nós: a IA nunca calcula número — as tools chamam RPCs SQL.
+    </div>`;
+  const tg=$("toggleAtivo");
+  tg.addEventListener("click",async()=>{
+    tg.disabled=true;
+    try{ await fetch(`/definicao/${id}`,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({ativo:!ativo})}); telaBot(id); }
+    catch{ tg.disabled=false; }
+  });
+  try{
+    const logs=await jget(`/logs/${id}`);
+    $("logs").innerHTML = logs.length ? logs.map(l=>{
+      const cor=l.status==="ok"?"var(--ok)":"var(--bad)";
+      const tools=(l.tools||[]).join(", ");
+      const txt=l.status==="ok"?esc((l.reply||"").slice(0,90)):esc(l.erro||"");
+      return `<div style="border-bottom:1px solid var(--line);padding:7px 0"><span style="color:${cor}">●</span> ${txt} <span style="color:var(--dim)">${tools?"· "+esc(tools):""} · ${l.ms||"?"}ms</span></div>`;
+    }).join("") : `<p style="color:var(--dim)">Nenhum turno registrado ainda. Rode <code>npm run test:turno</code> e recarregue.</p>`;
+  }catch{ $("logs").textContent="—"; }
+}
+
+// ── Editar parâmetros de um bot ──────────────────────────────────────────────
+async function telaEditar(id){
+  const def=await jget(`/definicao/${id}`);
+  if(!podeExec(def)){ location.hash=`#/bot/${id}`; return; }
+  const c=def.cerebro||{}, m=c.modelos||{};
+  const campo=(lbl,id_,val,ph="")=>`<label>${lbl}</label><input id="${id_}" value="${esc(val??"")}" placeholder="${esc(ph)}" />`;
+  const sel=(lbl,id_,val,opts)=>`<label>${lbl}</label><select id="${id_}" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 12px;font-size:14px">${opts.map(o=>`<option value="${o}" ${o===val?"selected":""}>${o}</option>`).join("")}</select>`;
+  $("main").innerHTML=`
+    <div class="crumb"><a href="#/">← Funcionários</a> / <a href="#/bot/${esc(id)}">${esc(def.nome)}</a> / Editar</div>
+    <h2 class="sec">✎ Editar parâmetros — ${def.icone||"🤖"} ${esc(def.nome)}</h2>
+    <form id="f">
+      ${campo("Nome","nome",def.nome)}
+      ${campo("Descrição","descricao",def.descricao)}
+      ${campo("Ícone (emoji)","icone",def.icone)}
+      <h2 class="sec" style="margin-top:22px">Entrada</h2>
+      ${sel("Provedor de transcrição (STT)","sttProvedor",def.entrada?.stt?.provedorPadrao,["deepgram","elevenlabs"])}
+      <h2 class="sec" style="margin-top:22px">Cérebro</h2>
+      ${campo("Modelo rápido","modeloRapido",m.rapido,"anthropic/claude-haiku-4.5")}
+      ${campo("Modelo pensante","modeloPensante",m.pensante,"anthropic/claude-sonnet-4.6")}
+      ${campo("Máx. tool turns (1–8)","maxToolTurns",c.maxToolTurns)}
+      ${campo("Temperatura (0–1)","temperatura",c.temperatura)}
+      <h2 class="sec" style="margin-top:22px">Saída</h2>
+      ${campo("Provedor de voz (TTS)","ttsProvedor",def.saida?.tts?.provedor)}
+      <div><button class="btn" id="ok" type="submit">Salvar</button>
+      <button class="btn ghost" type="button" onclick="location.hash='#/bot/${esc(id)}'">Cancelar</button></div>
+      <div class="msg" id="msg"></div>
+    </form>`;
+  $("f").addEventListener("submit",async(e)=>{
+    e.preventDefault(); $("ok").disabled=true; $("msg").className="msg"; $("msg").textContent="salvando…";
+    const num=(v)=>v===""?undefined:Number(v);
+    try{
+      await fetch(`/definicao/${id}`,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({
+        nome:$("nome").value, descricao:$("descricao").value, icone:$("icone").value,
+        sttProvedor:$("sttProvedor").value, modeloRapido:$("modeloRapido").value, modeloPensante:$("modeloPensante").value,
+        maxToolTurns:num($("maxToolTurns").value), temperatura:num($("temperatura").value), ttsProvedor:$("ttsProvedor").value,
+      })}).then(async r=>{ if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||r.status); });
+      location.hash=`#/bot/${id}`;
+    }catch(err){ $("ok").disabled=false; $("msg").className="msg bad"; $("msg").textContent=err.message; }
+  });
+}
+
+// ── Roteador (hash) ──────────────────────────────────────────────────────────
+async function rotear(){
+  const h=location.hash.replace(/^#/,"")||"/";
+  try{
+    if(h==="/"||h==="") return telaHome();
+    if(h==="/novo") return telaNovo();
+    const mNovo=h.match(/^\/novo\/(.+)$/); if(mNovo) return telaCriar(mNovo[1]);
+    const mEdit=h.match(/^\/bot\/(.+)\/editar$/); if(mEdit) return telaEditar(mEdit[1]);
+    const mBot=h.match(/^\/bot\/(.+)$/); if(mBot) return telaBot(mBot[1]);
+    const mFluxoEd=h.match(/^\/fluxo\/(.+)\/editar$/); if(mFluxoEd) return telaEditarFluxo(mFluxoEd[1]);
+    const mFluxo=h.match(/^\/fluxo\/(.+)$/); if(mFluxo) return telaFluxo(mFluxo[1]);
+    telaHome();
+  }catch(e){ $("main").innerHTML=`<div class="msg bad">Falha: ${esc(e.message)}<br/>A engine está no ar? (<code>GET /saude</code>)</div>`; }
+}
+window.addEventListener("hashchange",rotear);
+carregarSaude(); rotear();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "testes",
+  "nome": "testes",
+  "icone": "🤖",
+  "descricao": "",
+  "fonteDados": {
+    "supabase": "gestao",
+    "auth": "jwt-usuario"
+  },
+  "fluxos": [],
+  "pipeline": []
+}

@@ -1,0 +1,11 @@
+[
+  { "bloco": "http-turno@1", "etapa": "Canal", "status": "ativo", "icone": "🔌", "descricao": "Recebe o turno via HTTP (POST /turno)", "params": { "contrato": "POST /turno", "auth": "jwt-usuario" } },
+  { "bloco": "whatsapp-cloud@1", "etapa": "Canal", "status": "fase-3", "icone": "📱", "descricao": "WhatsApp Cloud API (Meta) via Chatwoot", "params": { "provedor": "Meta Cloud API", "inbox": "Chatwoot" } },
+  { "bloco": "whatsapp-baileys@1", "etapa": "Canal", "status": "fase-3", "icone": "📲", "descricao": "WhatsApp não-oficial (Baileys)", "params": { "sessao": "por número" } },
+  { "bloco": "debounce-redis@1", "etapa": "Entrada", "status": "fase-3", "icone": "🧰", "descricao": "Junta mensagens picadas + lock (Redis)", "params": { "janela": "8s", "lock": "por execução" } },
+  { "bloco": "transcrever-audio@1", "etapa": "Entrada", "status": "ativo", "icone": "🎙️", "descricao": "Áudio → texto (Deepgram / Scribe)", "params": { "provedor": "deepgram (nova-3)", "reserva": "elevenlabs (Scribe)" } },
+  { "bloco": "analisar-imagem@1", "etapa": "Entrada", "status": "fase-3", "icone": "🖼️", "descricao": "Visão multimodal sobre mídia recebida", "params": { "modelo": "gemini-flash" } },
+  { "bloco": "agente-llm@1", "etapa": "Cérebro", "status": "ativo", "icone": "🧠", "descricao": "Loop de tools (OpenRouter) — o raciocínio", "params": { "modelo rápido": "haiku-4.5", "modelo pensante": "sonnet-4.6", "max tool turns": "4" } },
+  { "bloco": "humanizar-envio@1", "etapa": "Saída", "status": "fase-3", "icone": "✍️", "descricao": "Fraciona, delay de digitação, typing, áudio", "params": { "fracionar": "por parágrafo", "delay": "por WPM (teto 25s)" } },
+  { "bloco": "sintetizar-voz@1", "etapa": "Saída", "status": "ativo", "icone": "🔊", "descricao": "Texto → voz (ElevenLabs)", "params": { "provedor": "elevenlabs", "oralização": "modo v3" } }
+]

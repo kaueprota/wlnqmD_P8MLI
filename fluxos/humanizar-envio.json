@@ -1,0 +1,12 @@
+{
+  "id": "humanizar-envio",
+  "tipo": "fluxo-padrao",
+  "nome": "Envio humanizado",
+  "descricao": "Faz a resposta soar humana: quebra em parágrafos, aplica delay proporcional à digitação, mostra 'digitando…' e opcionalmente responde em áudio. Compartilhado entre todos os chatbots — melhorou a humanização aqui, melhorou em todos.",
+  "icone": "✍️",
+  "etapa": "Saída",
+  "status": "fase-3",
+  "blocos": [
+    { "bloco": "humanizar-envio@1", "status": "fase-3", "params": { "fracionar": "por parágrafo", "delay": "min(60·palavras/wpm, 25s)", "typing": "sim", "áudio": "opcional (ElevenLabs)" } }
+  ]
+}

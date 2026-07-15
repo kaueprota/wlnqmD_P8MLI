@@ -1,0 +1,26 @@
+{
+  "id": "template-atendimento-whatsapp",
+  "nome": "Atendimento no WhatsApp (chatbot)",
+  "descricao": "Chatbot humanizado de atendimento/vendas no WhatsApp, no modelo do FRED: recebe mensagens, junta as picadas (debounce), responde com o agente e humaniza o envio. Blocos de canal ainda não implementados na engine (Fase 3) — visualizável agora.",
+  "icone": "💬",
+  "fonteDados": { "supabase": "matriz", "auth": "service-role" },
+  "fluxos": ["recebimento-whatsapp-oficial", "humanizar-envio"],
+  "cerebro": {
+    "bloco": "agente-llm@1",
+    "modelos": {
+      "rapido": "anthropic/claude-haiku-4.5",
+      "pensante": "anthropic/claude-sonnet-4.6"
+    },
+    "catalogoTools": "tools-atendimento",
+    "maxToolTurns": 4,
+    "temperatura": 0.4,
+    "maxTokens": 1024
+  },
+  "pipeline": [
+    { "etapa": "Canal", "bloco": "whatsapp-cloud@1", "status": "fase-3", "params": { "provedor": "Meta Cloud API", "inbox": "Chatwoot" } },
+    { "etapa": "Entrada", "bloco": "debounce-redis@1", "status": "fase-3", "params": { "janela": "8s", "lock": "por execução" } },
+    { "etapa": "Entrada", "bloco": "transcrever-audio@1", "status": "fase-3", "params": { "provedor": "deepgram (nova-3)" } },
+    { "etapa": "Cérebro", "bloco": "agente-llm@1", "status": "ativo", "catalogoTools": "tools-atendimento", "params": { "rápido": "haiku-4.5", "pensante": "sonnet-4.6" } },
+    { "etapa": "Saída", "bloco": "humanizar-envio@1", "status": "fase-3", "params": { "fracionar": "por parágrafo", "delay": "por WPM (teto 25s)", "typing": "sim", "áudio": "opcional (ElevenLabs)" } }
+  ]
+}

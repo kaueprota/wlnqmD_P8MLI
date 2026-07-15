@@ -1,0 +1,35 @@
+{
+  "id": "recebimento-whatsapp-oficial",
+  "tipo": "fluxo-padrao",
+  "nome": "Recebimento — WhatsApp Oficial",
+  "descricao": "Recebe mensagens do WhatsApp Cloud API (Meta) via Chatwoot, junta as mensagens picadas (debounce) e transcreve áudio. É o fluxo compartilhado: se a Meta atualizar a API, muda-se AQUI e todos os funcionários que o usam são atualizados de uma vez.",
+  "icone": "📥",
+  "etapa": "Canal + Entrada",
+  "status": "fase-3",
+  "blocos": [
+    {
+      "bloco": "whatsapp-cloud@1",
+      "status": "fase-3",
+      "params": {
+        "provedor": "Meta Cloud API (Graph v20)",
+        "inbox": "Chatwoot",
+        "mark_read": "sim"
+      }
+    },
+    {
+      "bloco": "debounce-redis@1",
+      "status": "fase-3",
+      "params": {
+        "janela": "8s"
+      }
+    },
+    {
+      "bloco": "transcrever-audio@1",
+      "status": "fase-3",
+      "params": {
+        "provedor": "deepgram (nova-3)",
+        "reserva": "elevenlabs (Scribe)"
+      }
+    }
+  ]
+}

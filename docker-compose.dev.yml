@@ -1,0 +1,31 @@
+# Lyra — desenvolvimento local. `docker compose -f docker-compose.dev.yml up`
+# Sobe a engine (hot-reload) + Redis. A engine fala com o Supabase real e com os
+# provedores de IA na nuvem — as credenciais vêm do .env (não versionado).
+services:
+  engine:
+    build: .
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      # Dentro da rede do compose, o Redis é alcançado pelo nome do serviço.
+      REDIS_URL: redis://redis:6379
+    volumes:
+      # Monta o código para hot-reload sem rebuild; preserva node_modules da imagem.
+      - ./src:/app/src
+      - ./definicoes:/app/definicoes
+      - ./apps:/app/apps
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

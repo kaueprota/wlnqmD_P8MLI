@@ -1,0 +1,70 @@
+:root {
+  --bg: #0a0e14; --panel: #121826; --panel2: #0f1420; --line: #1e2a3d;
+  --ink: #e6edf6; --dim: #8aa0bd; --accent: #5ea3ff; --accent2: #7ef0c8;
+  --warn: #ffcf6b; --bad: #ff7a7a; --ok: #7ef0c8;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink);
+  font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  border-bottom: 1px solid var(--line); background: var(--panel); }
+.top h1 { font-size: 15px; margin: 0; letter-spacing: .3px; }
+.top .sub { color: var(--dim); font-size: 12px; }
+.top .spacer { flex: 1; }
+.btn { background: var(--accent); color: #04101f; border: 0; border-radius: 8px;
+  padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--dim); border: 1px solid var(--line); }
+.btn:disabled { opacity: .5; cursor: default; }
+.tabs { display: flex; gap: 4px; margin-left: 14px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+.tab { padding: 5px 13px; border-radius: 7px; font-size: 12.5px; color: var(--dim); cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab.on { background: var(--panel); color: var(--ink); border: 1px solid var(--line); cursor: default; }
+.msg { font-size: 12px; margin-left: 8px; }
+.msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+a { color: var(--accent); text-decoration: none; }
+
+.body { display: flex; flex: 1; min-height: 0; }
+.palette { width: 240px; flex: none; border-right: 1px solid var(--line);
+  background: var(--panel2); overflow: auto; padding: 12px; }
+.pal-sec { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 2px 0 6px; }
+.pal-grp { font-size: 11px; color: var(--accent2); margin: 12px 0 4px; }
+.pal-item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; }
+.pal-item:hover { border-color: var(--accent); }
+.pal-item .f3 { margin-left: auto; color: var(--warn); font-size: 10px; }
+
+.canvas { flex: 1; min-width: 0; }
+
+/* Nós do React Flow */
+.rf-node { width: 236px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.4); font-size: 12px; }
+.rf-node.sel { border-color: var(--accent); }
+.rf-node .hd { display: flex; align-items: center; gap: 6px; padding: 8px 30px 8px 11px;
+  border-bottom: 1px solid var(--line); position: relative; }
+.rf-node .etapa { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
+.rf-node .bloco { font-weight: 600; color: var(--accent); }
+.rf-node .badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); }
+.rf-node .badge.f3 { color: var(--warn); border-color: #443; }
+.rf-node .badge.ok { color: var(--ok); border-color: #234; }
+.rf-node .rm { position: absolute; right: 8px; top: 6px; cursor: pointer; color: var(--dim); font-size: 15px; }
+.rf-node .rm:hover { color: var(--bad); }
+.rf-node .bd { padding: 9px 11px; color: var(--dim); }
+.rf-node .bd b { color: var(--ink); font-weight: 500; }
+.rf-node .tools { margin-top: 6px; }
+.rf-node .chip { display: inline-block; background: #0c111b; border: 1px solid var(--line);
+  border-radius: 6px; padding: 1px 6px; margin: 2px 2px 0 0; color: var(--accent2);
+  font-family: ui-monospace, monospace; font-size: 10px; }
+
+.empty { color: var(--dim); text-align: center; margin-top: 18vh; }
+
+/* React Flow escuro */
+.react-flow__attribution { display: none; }
+.react-flow__handle { background: var(--accent2); border: 2px solid var(--bg); width: 10px; height: 10px; }
+.react-flow__controls button { background: var(--panel); border-bottom: 1px solid var(--line); fill: var(--ink); }
+.react-flow__minimap { background: var(--panel2); }
+.react-flow__edge-path { stroke: #33475f; stroke-width: 2; }
